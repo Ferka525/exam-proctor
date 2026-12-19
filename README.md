@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# exam-proctor
 
-## Getting Started
+A web app for running online multiple-choice exams. An admin uploads a question paper, the app turns it into a quiz, test-takers sit it from a shared link, and results are reviewed before they are emailed out.
 
-First, run the development server:
+<!-- Add screenshots to docs/screenshots and uncomment:
+![Admin dashboard](docs/screenshots/admin.png)
+![Taking a quiz](docs/screenshots/take.png)
+-->
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Import from documents:** upload a PDF or Word file and the app extracts the questions and options into a quiz.
+- **Admin area:** sign in, manage quizzes, publish or unpublish them, and copy a take link to share.
+- **Test-taking page:** test-takers enter their name and email, answer the questions and submit. Correct answers are never sent to the browser before submission.
+- **Server-side scoring:** answers are saved per question and scored on the server.
+- **Reviewed result release:** admins look over each attempt and release the result, which sends the score by email.
+- **Protected routes:** a proxy checks the Supabase session and blocks `/admin` and the quiz API for signed-out users.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js (App Router), React, Supabase (Postgres and auth), Nodemailer (Gmail SMTP), `mammoth` and `pdf-parse` for document parsing.
 
-## Learn More
+## Run it locally
 
-To learn more about Next.js, take a look at the following resources:
+1. Clone the repo and install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create a Supabase project and run `supabase-schema-attempts.sql` (and the release script) in the SQL editor, after creating the `quizzes`, `questions` and `options` tables.
+3. Copy `.env.example` to `.env.local` and fill in your Supabase keys and a Gmail app password.
+4. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+   Open http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The service role key is used only on the server. Never commit `.env.local`.
